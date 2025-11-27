@@ -1,0 +1,25 @@
+# Service для доступа к ClickHouse
+# Предоставляет стабильную точку доступа к поду ClickHouse
+apiVersion: v1
+kind: Service
+metadata:
+  name: clickhouse
+  labels:
+    app: clickhouse
+spec:
+  # Тип сервиса (можно изменить на LoadBalancer или NodePort для внешнего доступа)
+  type: ClusterIP
+  ports:
+  # HTTP интерфейс для запросов и веб-интерфейса
+  - port: 8123
+    targetPort: 8123
+    protocol: TCP
+    name: http
+  # Native протокол для клиентов ClickHouse
+  - port: 9000
+    targetPort: 9000
+    protocol: TCP
+    name: native
+  # Селектор для выбора подов
+  selector:
+    app: clickhouse

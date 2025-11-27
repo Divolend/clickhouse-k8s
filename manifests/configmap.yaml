@@ -1,0 +1,67 @@
+# ConfigMap для конфигурации ClickHouse
+# Содержит параметры, которые можно легко изменять
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: clickhouse-config
+  labels:
+    app: clickhouse
+data:
+  # Версия ClickHouse (можно менять на нужную)
+  clickhouse-version: "23.8"
+  
+  # Конфигурация пользователей ClickHouse
+  users.xml: |
+    <?xml version="1.0"?>
+    <clickhouse>
+        <users>
+            <!-- Административный пользователь -->
+            <admin>
+                <!-- SHA256 хеш пароля admin123 -->
+                <password_sha256_hex>240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9</password_sha256_hex>
+                <networks>
+                    <ip>::/0</ip>
+                </networks>
+                <profile>default</profile>
+                <quota>default</quota>
+            </admin>
+            
+            <!-- Пользователь для чтения -->
+            <readonly_user>
+                <!-- SHA256 хеш пароля readonly123 -->
+                <password_sha256_hex>92913bb6e702dacb44322bd2a488153895fb4b2bf8247366b40381206a29f4e5</password_sha256_hex>
+                <networks>
+                    <ip>::/0</ip>
+                </networks>
+                <profile>readonly</profile>
+                <quota>default</quota>
+            </readonly_user>
+        </users>
+        
+        <!-- Профили пользователей -->
+        <profiles>
+            <default>
+                <max_memory_usage>10000000000</max_memory_usage>
+                <use_uncompressed_cache>0</use_uncompressed_cache>
+                <load_balancing>random</load_balancing>
+            </default>
+            
+            <readonly>
+                <readonly>1</readonly>
+            </readonly>
+        </profiles>
+        
+        <!-- Квоты -->
+        <quotas>
+            <default>
+                <interval>
+                    <duration>3600</duration>
+                    <queries>0</queries>
+                    <errors>0</errors>
+                    <result_rows>0</result_rows>
+                    <read_rows>0</read_rows>
+                    <execution_time>0</execution_time>
+                </interval>
+            </default>
+        </quotas>
+    </clickhouse>

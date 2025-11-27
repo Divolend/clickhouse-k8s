@@ -1,0 +1,18 @@
+# PersistentVolumeClaim для хранения данных ClickHouse
+# Обеспечивает постоянное хранилище, которое не удаляется при перезапуске пода
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: clickhouse-data
+  labels:
+    app: clickhouse
+spec:
+  # Режим доступа: чтение и запись одним подом
+  accessModes:
+    - ReadWriteOnce
+  # Запрашиваемый размер хранилища
+  resources:
+    requests:
+      storage: 10Gi
+  # Класс хранилища для minikube
+  storageClassName: standard

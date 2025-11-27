@@ -1,0 +1,73 @@
+# Deployment для развертывания ClickHouse
+# Управляет подом с ClickHouse и обеспечивает его работу
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clickhouse
+  labels:
+    app: clickhouse
+spec:
+  # Количество реплик (single-инсталляция = 1)
+  replicas: 1
+  selector:
+    matchLabels:
+      app: clickhouse
+  template:
+    metadata:
+      labels:
+        app: clickhouse
+    spec:
+      containers:
+      - name: clickhouse
+        # Образ ClickHouse (версия параметризована - можно менять)
+        image: clickhouse/clickhouse-server:23.8
+        ports:
+        # HTTP интерфейс для запросов и веб-интерфейса
+        - containerPort: 8123
+          name: http
+        # Native протокол для клиентов ClickHouse
+        - containerPort: 9000
+          name: native
+        # Монтирование томов
+        volumeMounts:
+        # Данные ClickHouse
+        - name: data
+          mountPath: /var/lib/clickhouse
+        # Конфигурация пользователей из ConfigMap
+        - name: config
+          mountPath: /etc/clickhouse-server/users.d/
+        # Проверка готовности пода
+        readinessProbe:
+          httpGet:
+            path: /ping
+            port: 8123
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        # Проверка жизнеспособности пода
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: 8123
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        # Ресурсы (можно настроить под свои нужды)
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
+      # Тома
+      volumes:
+      # Том для данных из PVC
+      - name: data
+        persistentVolumeClaim:
+          claimName: clickhouse-data
+      # Том для конфигурации из ConfigMap
+      - name: config
+        configMap:
+          name: clickhouse-config
+          items:
+          - key: users.xml
+            path: users.xml
